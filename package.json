@@ -20,7 +20,7 @@
     "@tauri-apps/plugin-opener": "2.7.3"
   },
   "devDependencies": {
-    "@moonrepo/cli": "^2.6.5",
+    "@moonrepo/cli": "^2.6.6",
     "typescript": "^7.0.2"
   },
   "pnpm": {
