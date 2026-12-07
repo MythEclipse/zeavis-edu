@@ -15,7 +15,7 @@
     "typecheck": "moon run :typecheck"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.12.5",
+    "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-deep-link": "2.6.3",
     "@tauri-apps/plugin-opener": "2.7.3"
   },
