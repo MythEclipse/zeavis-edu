@@ -14,15 +14,15 @@
     "typecheck": "tsc --project tsconfig.json"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "^1.5.0",
-    "@tanstack/react-query": "^5.108.4",
+    "@radix-ui/react-slot": "^1.5.3",
+    "@tanstack/react-query": "^5.108.7",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-deep-link": "^2",
     "@tauri-apps/plugin-opener": "^2",
     "@zeavis/shared": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
