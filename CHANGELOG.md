@@ -1,3 +1,5 @@
+## [0.2.24](https://github.com/MythEclipse/zeavis-edu/compare/v0.2.23...v0.2.24) (2026-12-18)
+
 ## [0.2.23](https://github.com/MythEclipse/zeavis-edu/compare/v0.2.22...v0.2.23) (2026-11-17)
 
 
