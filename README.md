@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <strong>Live:</strong> <a href="https://zeavisedu.asepharyana.my.id">zeavisedu.asepharyana.my.id</a>
+</p>
+
+<p align="center">
   <a href="#-tentang"><b>Tentang</b></a> &bull;
   <a href="#-tim"><b>Tim</b></a> &bull;
   <a href="#-ringkasan-eksekutif"><b>Ringkasan</b></a> &bull;
@@ -177,7 +181,7 @@ Python &bull; TensorFlow/Keras &bull; EfficientNetV2B0 &bull; Google Colab (GPU 
 **Rust** &bull; **Axum** &bull; **ONNX Runtime** &bull; TFLite &bull; TensorFlow.js
 
 ### DevOps & Infrastruktur
-Nix &bull; systemd &bull; Caddy &bull; Tailscale &bull; GitHub Actions (CI/CD)
+systemd &bull; Caddy &bull; Tailscale &bull; GitHub Actions (CI/CD)
 
 ### Observabilitas
 Prometheus &bull; Metric Ingester (Go) &bull; Vector &bull; ClickHouse &bull; Query Proxy (Go) &bull; Telemetry UI (Vue 3)
@@ -188,30 +192,30 @@ Prometheus &bull; Metric Ingester (Go) &bull; Vector &bull; ClickHouse &bull; Qu
 
 ### Prasyarat
 
-- **Bun** — runtime & package manager
+- **Node 24 + pnpm 10** — runtime & package manager
 - **Python 3.9–3.11** — pipeline ML
 - **Rust & Cargo** — `apps/ml-service` (inference) & `apps/tauri` (Android)
 - **Java 21 + Android SDK** — build Android APK
-- **Nix** — build & deployment produksi (flake.nix, systemd services)
+- **GitHub Actions** — build & deploy produksi (`.github/workflows/deploy.yml`)
 - **PostgreSQL (Neon)** — backend API (via pgbouncer pool imrnes `100.121.180.82:6432`)
 
 ### Instalasi
 
 ```bash
-git clone https://github.com/ATLAS-PJK-GM007/ZeaVis-Edu.git
-cd ZeaVis-Edu
-bun install
+git clone https://github.com/MythEclipse/zeavis-edu.git
+cd zeavis-edu
+pnpm install
 ```
 
 ### Menjalankan Development
 
 ```bash
-bun run dev                # Semua service (web + api)
-cd apps/web && bun run dev # Hanya frontend
-cd apps/api && bun run start # Hanya backend API
-cd apps/ml-service && cargo run  # ML inference engine (port 4012)
-cd apps/tauri && bun run tauri dev        # Tauri desktop dev
-cd apps/tauri && bun run tauri android dev  # Tauri Android dev
+pnpm dev                        # Semua service (web + api) via moon
+cd apps/web && pnpm dev         # Hanya frontend
+cd apps/api && pnpm start       # Hanya backend API
+cd apps/ml-service && cargo run # ML inference engine (port 4012)
+cd apps/tauri && pnpm tauri dev         # Tauri desktop dev
+cd apps/tauri && pnpm tauri android dev # Tauri Android dev
 ```
 
 ### Environment Variables
@@ -239,13 +243,12 @@ Salin `.env.example` ke `.env` dan isi:
 
 ### Deployment
 
-Produksi: **Nix + systemd + Caddy** (Docker sudah dihapus dari produksi 2026-08-02).
-Deploy via GitHub Actions → `nix build .#<service>` → `nix copy ssh://imrnes` → `systemctl restart zeavis-<service>`.
-Reverse proxy: Caddy 2.11.4 (`systemd caddy.service`, auto-TLS Let's Encrypt, HTTP/3).
+Produksi: **GitHub Actions → `scripts/deploy-direct.sh` via SSH → systemd**.
+Workflow `deploy.yml` build & test di runner, lalu deploy tiap service ke `/opt/zeavis-api`, `/opt/zeavis-web`, `/opt/zeavis-ml-service` (unit `zeavis-api`, `zeavis-web`, `zeavis-ml-service`).
+Reverse proxy: Caddy (`zeavisedu.asepharyana.my.id`).
 
 ```bash
-# Port produksi: zeavis-api 4006, zeavis-web (nginx) 4011, zeavis-ml 4012
-# Database: Neon via pgbouncer pool imrnes 100.121.180.82:6432
+# Port produksi: zeavis-api 4006, zeavis-web 4011, zeavis-ml 4012
 make telemetry-up          # Telemetry stack (dev/local)
 ```
 
@@ -259,8 +262,8 @@ ZeaVis Edu tersedia di **dua platform** dari satu codebase:
 
 | Platform | Teknologi | Build |
 |---|---|---|
-| **Web** | React + Vite → Static SPA | `bun run build` |
-| **Android** | Tauri 2 + Rust → WebView APK | `cd apps/tauri && bun run tauri android build --apk` |
+| **Web** | React + Vite → Static SPA | `pnpm build` |
+| **Android** | Tauri 2 + Rust → WebView APK | `cd apps/tauri && pnpm tauri android build --apk` |
 
 ### Tauri 2 Android
 
@@ -272,21 +275,12 @@ Aplikasi Android membungkus frontend web yang sama dalam **WebView native** meng
 - **Tauri Plugin Opener** — Buka URL eksternal di system browser
 - **Tauri Plugin Deep Link** — Tangkap OAuth callback tanpa memerlukan server redirect
 
-**CI/CD Android:**
-- GitHub Actions workflow `.github/workflows/android.yml`
-- Build otomatis di setiap push/PR ke `main`
-- Patch `AndroidManifest.xml` untuk menambahkan izin kamera + intent filter deep link
-- APK ditandatangani (signed) via `apksigner` + release ke GitHub Releases
-
 ```bash
 # Development Android (butuh Android SDK + emulator/device)
 cd apps/tauri
-bun run tauri android init        # Init project Android
-bun run tauri android dev         # Dev dengan hot reload
-bun run tauri android build --apk # Build APK production
-
-# CI/CD — dijalankan otomatis via GitHub Actions
-.github/workflows/android.yml
+pnpm tauri android init        # Init project Android
+pnpm tauri android dev         # Dev dengan hot reload
+pnpm tauri android build --apk # Build APK production
 ```
 
 > Konfigurasi: `apps/tauri/tauri.conf.json` &bull; `apps/tauri/gen/android/`
@@ -309,10 +303,10 @@ bun run tauri android build --apk # Build APK production
 
 | Masalah | Solusi |
 |---|---|
-| `bun install` gagal | `bun --version` — pastikan ≥ 1.x |
+| `pnpm install` gagal | `pnpm --version` — pastikan ≥ 10.x |
 | API perlu database | Isi `DATABASE_URL` di root `.env` |
 | ML service gagal muat model | `ls Machine_Learning/model/model.onnx` — jalankan pipeline ML jika belum ada |
-| Service tidak restart setelah deploy | `systemctl restart zeavis-api zeavis-web zeavis-ml` (Nix+systemd, bukan Docker) |
+| Service tidak restart setelah deploy | `systemctl restart zeavis-api zeavis-web zeavis-ml-service` (systemd, bukan Docker) |
 | Konversi TFJS gagal | `export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python` |
 
 ---
@@ -353,15 +347,15 @@ This repo publishes 3 image(s):
 
 | Package | Image |
 |---|---|
-| `zeavis-api` | `ghcr.io/asepharyana/zeavis-edu:zeavis-api:<version>` |
-| `zeavis-web` | `ghcr.io/asepharyana/zeavis-edu:zeavis-web:<version>` |
-| `zeavis-ml-service` | `ghcr.io/asepharyana/zeavis-edu:zeavis-ml-service:<version>` |
+| `zeavis-api` | `ghcr.io/mytheclipse/zeavis-api:<version>` |
+| `zeavis-web` | `ghcr.io/mytheclipse/zeavis-web:<version>` |
+| `zeavis-ml-service` | `ghcr.io/mytheclipse/zeavis-ml-service:<version>` |
 
 
 Pull one without touching the registry UI:
 
 ```bash
-docker pull ghcr.io/asepharyana/<repo>:<service>:<version>
+docker pull ghcr.io/mytheclipse/<service>:<version>
 ```
 
 ### Adding or removing an image
