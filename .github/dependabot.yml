@@ -125,7 +125,7 @@ updates:
       actions:
         dependency-type: "production"
 
-  # Derived from 1 open Dependabot alert on
+  # Derived from open Dependabot alert(s) on
   # /apps/tauri — without this lane Dependabot never sees the manifest, so
   # the advisory can never become a PR. Re-derived on every sync; do not edit.
   - package-ecosystem: "cargo"
